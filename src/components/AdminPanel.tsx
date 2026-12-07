@@ -5,7 +5,7 @@ import {
   Save, Trash2, Plus, Play, Download,
   Layout, Calculator, ArrowRight, Star, Sparkles, Loader2,
   Volume2, VolumeX, Pencil, Check, Type, MousePointer,
-  Minus, Square, Copy, FolderOpen, Monitor
+  Minus, Square, Copy, FolderOpen, Monitor, Bug
 } from 'lucide-react';
 import { MiniWord } from './office/MiniWord';
 import { MiniExcel } from './office/MiniExcel';
@@ -944,6 +944,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = () => {
 
         {/* System Tray */}
         <div className="flex items-center h-full shrink-0">
+          <a
+            href="mailto:mathsplay@proton.me?subject=Signalement%20de%20bug%20-%20MathsPlay"
+            title="Signaler un bug à mathsplay@proton.me"
+            className="h-full px-3 flex items-center gap-1.5 hover:bg-white/10 text-neutral-200 hover:text-white border-r border-white/10 transition-colors text-xs whitespace-nowrap"
+          >
+            <Bug className="w-3.5 h-3.5 text-[#f87171] shrink-0" />
+            <span>Signaler un bug</span>
+          </a>
+
           <button
             onClick={() => setIsSoundEnabled(prev => !prev)}
             title={isSoundEnabled ? 'Son activé' : 'Son désactivé'}
@@ -1426,6 +1435,8 @@ const GroupGenerator = () => {
   );
 };
 
+const WHEEL_COLORS = ['#0078d4', '#0099bc', '#217346', '#744da9', '#d83b01', '#038387', '#8764b8', '#ca5010'];
+
 const WheelOfFortune = () => {
   const [items, setItems] = useState<string[]>(['Option 1', 'Option 2', 'Option 3', 'Option 4']);
   const [newItem, setNewItem] = useState('');
@@ -1434,6 +1445,7 @@ const WheelOfFortune = () => {
   const [winner, setWinner] = useState<string | null>(null);
 
   const addItem = () => {
+    if (isSpinning) return;
     if (newItem.trim()) {
       setItems([...items, newItem.trim()]);
       setNewItem('');
@@ -1445,18 +1457,39 @@ const WheelOfFortune = () => {
     setIsSpinning(true);
     setWinner(null);
 
-    const extraSpins = 5 + Math.random() * 5;
-    const newRotation = rotation + extraSpins * 360 + Math.random() * 360;
+    const segmentAngle = 360 / items.length;
+    const extraSpins = 5 + Math.floor(Math.random() * 4);
+    const chosenIndex = Math.floor(Math.random() * items.length);
+    const innerOffset = (0.15 + Math.random() * 0.7) * segmentAngle;
+    const targetWheelAngle = chosenIndex * segmentAngle + innerOffset;
+    const targetModRotation = (360 - targetWheelAngle) % 360;
+    const currentMod = ((rotation % 360) + 360) % 360;
+    const deltaMod = (targetModRotation - currentMod + 360) % 360;
+    const newRotation = rotation + extraSpins * 360 + deltaMod;
+
     setRotation(newRotation);
 
     setTimeout(() => {
       setIsSpinning(false);
-      const actualRotation = newRotation % 360;
-      const segmentAngle = 360 / items.length;
-      const index = Math.floor(((270 - (actualRotation % 360) + 360) % 360) / segmentAngle);
+      const pointerAngleOnWheel = ((360 - (newRotation % 360)) % 360 + 360) % 360;
+      const index = Math.floor(pointerAngleOnWheel / segmentAngle) % items.length;
       setWinner(items[index]);
     }, 4000);
   };
+
+  const wheelGradient = items.length > 0
+    ? `conic-gradient(from 0deg, ${items
+        .map((_, i) => {
+          const slice = 360 / items.length;
+          let colorIdx = i % WHEEL_COLORS.length;
+          if (i === items.length - 1 && items.length > 1 && colorIdx === 0) {
+            colorIdx = 1;
+          }
+          const color = WHEEL_COLORS[colorIdx];
+          return `${color} ${i * slice}deg ${(i + 1) * slice}deg`;
+        })
+        .join(', ')})`
+    : '#0078d4';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1469,14 +1502,22 @@ const WheelOfFortune = () => {
             onChange={e => setNewItem(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && addItem()}
             placeholder="Ajouter une option..."
-            className="flex-1 bg-white border border-neutral-300 focus:border-[#0078d4] rounded-[2px] p-2.5 text-neutral-900 text-sm outline-none"
+            disabled={isSpinning}
+            className="flex-1 bg-white border border-neutral-300 focus:border-[#0078d4] rounded-[2px] p-2.5 text-neutral-900 text-sm outline-none disabled:opacity-60"
           />
-          <button onClick={addItem} className="bg-[#0078d4] hover:bg-[#106ebe] px-3 rounded-[2px] text-white"><Plus className="w-4 h-4" /></button>
+          <button onClick={addItem} disabled={isSpinning} className="bg-[#0078d4] hover:bg-[#106ebe] px-3 rounded-[2px] text-white disabled:opacity-50"><Plus className="w-4 h-4" /></button>
         </div>
         <div className="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
           {items.map((item, i) => (
             <div key={i} className="bg-white border border-neutral-300 px-3 py-1.5 rounded-[2px] text-xs text-neutral-800 flex items-center gap-2">
-              {item} <button onClick={() => setItems(items.filter((_, idx) => idx !== i))} className="text-[#d13438] font-bold">×</button>
+              {item}
+              <button
+                onClick={() => !isSpinning && setItems(items.filter((_, idx) => idx !== i))}
+                disabled={isSpinning}
+                className="text-[#d13438] font-bold disabled:opacity-40"
+              >
+                ×
+              </button>
             </div>
           ))}
         </div>
@@ -1485,28 +1526,33 @@ const WheelOfFortune = () => {
       <div className="bg-[#fafafa] border border-neutral-200 p-6 rounded-[2px] flex flex-col items-center justify-center relative overflow-hidden">
         <div className="relative w-60 h-60 md:w-72 md:h-72 mb-6">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 z-10">
-            <div className="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[24px] border-t-[#1f1f1f]" />
+            <div className="w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[24px] border-t-[#1f1f1f] drop-shadow" />
           </div>
 
           <motion.div
             animate={{ rotate: rotation }}
             transition={{ duration: 4, ease: [0.2, 0, 0.1, 1] }}
             className="w-full h-full rounded-full border-4 border-neutral-300 relative overflow-hidden shadow-lg"
-            style={{ background: 'conic-gradient(from 0deg, #0078d4 0%, #0099bc 25%, #217346 50%, #744da9 75%, #0078d4 100%)' }}
+            style={{ background: wheelGradient }}
           >
             {items.map((item, i) => {
               const angle = 360 / items.length;
               const rotate = angle * i;
               return (
-                <div
-                  key={i}
-                  className="absolute top-0 left-1/2 h-1/2 origin-bottom -translate-x-1/2 flex items-start pt-4"
-                  style={{ transform: `translateX(-50%) rotate(${rotate + angle / 2}deg)` }}
-                >
-                  <span className="text-white font-semibold text-[10px] md:text-xs whitespace-nowrap drop-shadow" style={{ writingMode: 'vertical-rl' }}>
-                    {item}
-                  </span>
-                </div>
+                <React.Fragment key={i}>
+                  <div
+                    className="absolute top-0 left-1/2 h-1/2 w-[1px] bg-white/40 origin-bottom pointer-events-none"
+                    style={{ transform: `translateX(-50%) rotate(${rotate}deg)` }}
+                  />
+                  <div
+                    className="absolute top-0 left-1/2 h-1/2 origin-bottom flex items-start pt-4 pointer-events-none"
+                    style={{ transform: `translateX(-50%) rotate(${rotate + angle / 2}deg)` }}
+                  >
+                    <span className="text-white font-semibold text-[10px] md:text-xs whitespace-nowrap drop-shadow" style={{ writingMode: 'vertical-rl' }}>
+                      {item}
+                    </span>
+                  </div>
+                </React.Fragment>
               );
             })}
           </motion.div>
