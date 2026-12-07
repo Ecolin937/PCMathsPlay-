@@ -1,0 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Segoe UI", "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-primary: var(--theme-primary);
+  --color-secondary: var(--theme-secondary);
+  --color-accent: var(--theme-accent);
+  --color-background: var(--theme-background);
+  --color-surface: var(--theme-surface);
+}
+
+@layer base {
+  :root {
+    --theme-primary: #0078d4;
+    --theme-secondary: #106ebe;
+    --theme-accent: #005a9e;
+    --theme-background: #003b73;
+    --theme-surface: #ffffff;
+  }
+
+  html,
+  body,
+  *,
+  *::after,
+  *::before {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M 5 6.2 Q 5 2.8 7.5 5.1 L 15.5 12.6 Q 18.2 15.1 14.6 15.3 Q 9.6 15.5 6.9 19.1 Q 5.0 21.6 5.0 18.4 Z' fill='%23000000' stroke='%23ffffff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, auto !important;
+  }
+
+  body {
+    @apply bg-[#002851] text-neutral-900 font-sans antialiased overflow-hidden;
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display font-semibold;
+  }
+}
+
+/* Windows 10 Hero Wallpaper */
+.win10-wallpaper {
+  background:
+    radial-gradient(ellipse 80% 70% at 62% 38%, rgba(56, 189, 248, 0.36) 0%, rgba(0, 120, 215, 0.18) 45%, transparent 72%),
+    radial-gradient(ellipse 55% 60% at 45% 58%, rgba(0, 153, 255, 0.28) 0%, transparent 65%),
+    linear-gradient(125deg, #001429 0%, #002b56 32%, #004e92 64%, #001a38 100%);
+}
+
+/* Windows 10 Hero Light Rays */
+.win10-rays {
+  background:
+    linear-gradient(112deg, transparent 34%, rgba(125, 211, 252, 0.14) 44%, rgba(255, 255, 255, 0.08) 49%, transparent 56%),
+    linear-gradient(128deg, transparent 48%, rgba(56, 189, 248, 0.18) 57%, transparent 66%),
+    linear-gradient(98deg, transparent 58%, rgba(186, 230, 253, 0.1) 64%, transparent 72%);
+}
+
+/* Windows 10 Fluent Acrylic & Window Shadow */
+.win10-window {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.win10-acrylic-dark {
+  background: rgba(24, 24, 24, 0.88);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+
+.win10-acrylic-light {
+  background: rgba(243, 243, 243, 0.94);
+  backdrop-filter: blur(20px) saturate(120%);
+}
+
+.min-h-screen-dynamic {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.38);
+}
